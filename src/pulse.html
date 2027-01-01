@@ -1,0 +1,41 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>tokenneko</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4%;max-width:1180px;background:#f4f6f9;color:#18253b;font:14px/1.6 system-ui;font-variant-numeric:tabular-nums}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,h2{margin:0;font-size:20px}h2{font-size:16px}small,p{color:#637188;font-size:13px}section{background:white;border:1px solid #dee4ec;border-radius:18px;padding:22px;margin-top:16px;overflow:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}button,select{background:white;border:1px solid #dde2ec;padding:9px 14px;border-radius:10px;cursor:pointer;color:inherit}button{background:#5244df;color:white;border:none}button:disabled{opacity:.5}b{font-size:26px}i{display:block;height:9px;border-radius:6px;background:#edf0f6;margin:12px 0;overflow:hidden}em{display:block;height:100%;background:#675af1}#trend{display:flex;height:155px;align-items:end;gap:5px;margin-top:18px}article{flex:1;text-align:center;color:#758196;font-size:11px}article div{background:#7668f4;margin:4px auto;border-radius:5px 5px 0 0;max-width:48px}article:hover div{background:#2eb8a4}table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 6px;border-bottom:1px solid #edf0f6}th{font-size:12px;color:#69758a}td:first-child,th:first-child{text-align:left}#report{white-space:pre-wrap;line-height:1.85}#ai{background:#efedff;border-color:#ded9ff}summary{cursor:pointer;font-weight:600}strong{color:#5546d8}footer{margin-top:20px;color:#637188;font-size:12px}@media(max-width:720px){.grid{display:block}section{padding:14px}article{font-size:9px}#trend{gap:2px}.line{flex-wrap:wrap}}
+</style>
+<header><h1><strong>▥</strong> tokenneko</h1><select id=range><option value=1>今天</option><option value=7 selected>近 7 天</option><option value=30>近 30 天</option></select></header>
+<p id=statusline>读取本机 Codex 记录中…</p><div class=grid id=quota></div>
+<div class=grid><section><h2>Token 趋势</h2><b id=sum></b><div id=trend></div></section><section><h2>用量构成</h2><div id=mix></div></section></div>
+<section><div class=line><h2>哪些任务用量较高？</h2><select id=metric><option value=fresh>未缓存输入</option><option value=total>全部 Token</option><option value=out>输出</option></select></div><div id=groups></div><small>各组可重叠。均值按每个任务计算，任务复杂度也会影响结果。</small></section>
+<section id=ai><div class=line><h2>✦ AI 节省建议</h2><button id=ask>分析使用习惯</button></div><p>点击后使用已登录的 Codex 分析分组统计，消耗少量额度。提示词只含汇总数据，不含对话、代码或路径。</p><div id=report></div></section>
+<section><details><summary>查看任务明细 · 按所选指标降序</summary><div id=rows></div></details></section>
+<footer>仅统计本机 Codex 日志。一个任务对应一次 task_started，时间为最后一次用量记录。工具长度按返回内容字符数估算。缓存输入包含在总量中，Token 占比不能直接换算为额度。每 30 秒刷新，跨日任务的工具统计覆盖整轮。</footer>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString(),pct=(x,y)=>(100*x/(y||1)).toFixed(1)+'%',bar=(x,c)=>'<i><em style="width:'+x+'%;background:'+c+'"></em></i>',date=s=>new Date(s).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+let d
+function clock(){
+ if(!d)return
+ $('quota').innerHTML=['primary','secondary'].map((k,j)=>{
+ let q=d.limits[k],t=q?.resets_at*1000,left=Math.ceil((t-Date.now())/1000)
+ if(!q||!t)return '<section>暂无该窗口记录</section>'
+ let m=q.window_minutes,v=Math.max(0,100-q.used_percent)
+ return '<section><div class=line><h2>'+(m===10080?'每周':m/60+' 小时')+'额度</h2><b>'+(left>0?v+'% 剩余':'待更新')+'</b></div>'+bar(left>0?v:0,j?'#1db198':'#675af1')+'<small>'+date(t)+' 重置 · '+(left>0?'还需 '+Math.floor(left/86400)+'天 '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(x=>String(x).padStart(2,'0')).join(':'):'已过重置时间，等待新记录')+'</small></section>'
+ }).join('')
+}
+function table(head,rows){return '<table><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'}
+function render(){
+ let a=d.all,k=$('metric').value,days=Object.entries(d.days),max=Math.max(1,...Object.values(d.days))
+ $('statusline').textContent='Codex 本机 · '+a.tasks+' 个任务 · 额度快照 '+(d.stamp?date(d.stamp):'暂无')+(d.skipped?' · 跳过异常行或分叉记录 '+d.skipped:'')
+ clock();$('sum').textContent=fmt(a.total)
+ $('trend').innerHTML=days.map(([s,v],i)=>'<article title="'+s+' · '+fmt(v)+'">'+(days.length<8&&v?(v>=1e6?(v/1e6).toFixed(1)+'M':fmt(v/1000)+'k'):'')+'<div style="height:'+Math.max(2,v/max*105)+'px"></div>'+(days.length<8?s.slice(5):i%5?'&nbsp;':s.slice(8))+'</article>').join('')
+ $('mix').innerHTML=[['fresh','未缓存输入','#6355ed'],['cache','缓存输入','#20b29b'],['out','输出','#f4a340']].map(([x,l,c])=>'<div class=line style="margin-top:17px">'+l+'<span>'+fmt(a[x])+' · '+pct(a[x],a.total)+'</span></div>'+bar(a[x]*100/(a.total||1),c)).join('')
+ let avg=r=>r.tasks?fmt(r[k]/r.tasks):'—'
+ $('groups').innerHTML=table(['行为','任务数','用量占比','组内均值','其余均值'],Object.entries(d.groups).map(([l,[r,o]])=>[l,r.tasks,pct(r[k],a[k]),avg(r),avg(o)]))
+ $('rows').innerHTML=table(['时间','轮次','调用','返回字符','未缓存','缓存','输出','总量'],d.rows.slice().sort((a,b)=>b[k]-a[k]).map(r=>[r.time,...['turn','calls','chars','fresh','cache','out','total'].map(x=>fmt(r[x]))]))
+}
+async function refresh(){let n=$('range').value;try{let data=await(await fetch('./'+n)).json();if(n===$('range').value){d=data;render()}}catch{$('statusline').textContent='本机服务连接失败，显示上次数据'}}
+$('range').onchange=()=>{$('report').textContent='';refresh()};$('metric').onchange=render
+$('ask').onclick=async()=>{if(!d?.all.tasks)return $('report').textContent='暂无可分析任务'
+ $('ask').disabled=$('range').disabled=true;$('report').textContent='正在分析…'
+ try{$('report').textContent='分析快照 · '+date(Date.now())+'\n'+await(await fetch('./'+$('range').value,{method:'POST'})).json()}catch{$('report').textContent='连接失败'}finally{$('ask').disabled=$('range').disabled=false}}
+refresh();setInterval(refresh,30000);setInterval(clock,1000)
+</script></html>

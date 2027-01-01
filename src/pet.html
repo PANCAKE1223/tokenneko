@@ -1,0 +1,360 @@
+<!doctype html><html lang=zh><meta charset=utf-8><title>Pulse Mini</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f7fa;font:12px -apple-system,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;--mint:#94f5c5}main{width:360px;height:314px;padding:14px 18px;border-radius:24px;background:radial-gradient(ellipse at top left,#253b3b,transparent 55%),#171c25;border:1px solid #414950;position:relative}header,section,aside,footer,div{display:flex;align-items:center;gap:8px}header{font-size:15px;font-weight:650;height:26px}button{color:#acb9c6;background:transparent;border:none;font:inherit;cursor:pointer;padding:4px 8px;border-radius:7px}button:hover,button.on{color:var(--mint);background:#344744}header button{font-size:12px;font-weight:400}header button:first-of-type,b{margin-left:auto}svg{width:30px;fill:var(--mint)}#sprite g{animation:none}@keyframes blink{95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}section{margin:14px 0 9px;gap:1px}b{color:var(--mint);font-size:14px}i,em{display:block;height:7px;background:#35404b;border-radius:8px}em{background:var(--mint);transition:width .3s}aside{color:#a6b3c2;margin:8px 0 15px;font-size:11px;justify-content:space-between}footer{color:#b1bbc9;justify-content:space-between}strong{color:white;font-size:15px}article{height:134px;display:flex;margin-top:6px;background:repeating-linear-gradient(to top,transparent 0 33px,#ffffff10 33px 34px);background-position:0 -25px}article button{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;padding:0 0 5px;font-size:11px}u{display:block;width:23px;border-radius:6px 6px 2px 2px;background:linear-gradient(#b4a6ff,#8274e5)}article button u{position:relative;transition:box-shadow 140ms ease-out,filter 140ms ease-out}
+article button u::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--mint);opacity:0;transition:opacity 140ms ease-out}
+article:not(.tracking) button:last-child u::after,article button.hot u::after{opacity:1}
+article button.hot u{filter:brightness(1.12)}
+article:not(.tracking) button:last-child{color:var(--mint)}article button.hot{background:#345149;color:#bdffe0}article button.hot u{box-shadow:0 0 8px #94f5c555}article button{transition:background-color 140ms ease-out,color 140ms ease-out}article button:hover:not(.hot){background:transparent;color:#acb9c6}dialog{pointer-events:none;position:absolute;bottom:158px;top:auto;width:326px;border:1px solid #58616d;padding:12px 14px;background:#262e3b;color:white;border-radius:14px;box-shadow:0 6px 18px #0004}div{margin-top:9px;color:#d9dfea}span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}div b{font-size:12px;white-space:nowrap}body.preview{background:#e6e9ed;display:grid;place-items:center;height:100vh}.preview main{box-shadow:0 18px 50px #17203540}
+article button{padding:0;gap:0}
+article button.hot,article button.hot u,article button.hot u::after{transition-duration:100ms;transition-delay:-30ms;transition-timing-function:cubic-bezier(.2,.75,.3,1)}
+article button.hot{outline:1px solid #94f5c54d;outline-offset:-1px}
+article button span{width:100%;line-height:26px}
+dialog{opacity:0;visibility:hidden;transition:opacity 140ms ease-out,visibility 0s linear 140ms}
+dialog.visible{opacity:1;visibility:visible;transition:opacity 140ms ease-out}
+@media(prefers-reduced-motion:reduce){dialog,dialog.visible,em,article button,article button u,article button u::after{transition:none}g{animation:none}}
+body:not(.preview){overflow:hidden}
+body:not(.preview) main{transform-origin:top left}
+body.mini main{width:100vw;height:28px;border-radius:14px;padding:9px 15px}
+body.mini main>:not(i){display:none}
+body.mini i,body.mini em{height:8px}
+#sprite{display:none}
+@media(max-width:180px){
+ body:not(.preview) main{display:none}
+ body:not(.preview) #sprite{display:block;width:100vw;height:100vh}
+}
+header{gap:0;justify-content:space-between}
+header .dots{gap:0;margin:0}
+header .dots button{display:grid;place-items:center;margin:0;padding:0;width:30px;height:32px;background:none}
+.dots span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#ff796f;color:#481d26;font:700 16px/1 Arial}
+.dots button+button span{background:#ffd06a;color:#563a0b}
+.dots button:hover span{filter:brightness(1.15)}
+.dots button:active span{transform:scale(.9)}
+header>button:last-child{margin:0}
+@keyframes breathe{
+ 0%,100%{transform:scaleY(1)}
+ 43%{transform:translateY(0.35px) scaleY(1.0525)}
+}
+@keyframes earFlick{
+ 0%,100%{transform:rotate(0)}
+ 17%{transform:rotate(17deg)}
+ 34%{transform:rotate(-6deg)}
+ 55%{transform:rotate(12deg)}
+ 75%{transform:rotate(-3deg)}
+}
+@keyframes wink{
+ 0%,100%{transform:scaleY(1)}
+ 32%,59%{transform:scaleY(.24)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:180px){
+ #sprite #torso{transform-box:view-box;transform-origin:50% 80.645%;animation:breathe 3.6s ease-in-out infinite}
+ #sprite #rightEar{transform-box:fill-box;transform-origin:55% 78%}
+ #sprite #rightEar.flick{animation:earFlick 390ms ease-in-out}
+ #sprite #eyes{transform-box:fill-box;transform-origin:50% 65%}
+ #sprite #eyes.blinking{animation:wink 180ms ease-in-out}
+}
+#kitten{display:none}
+@media(max-width:40px){
+ body:not(.preview) #sprite{display:none}
+ body:not(.preview) #kitten{display:block;width:100vw;height:100vh}
+}
+</style>
+<svg id="kitten" viewBox="0 0 20 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="紫色小猫头，双击展开统计">
+<path fill="#211833" d="M2 2h3v1h2v2h11v3h1v7h-2v2h-3v1H6v-1H3v-2H1V8h1Z"/>
+<path fill="#9c6ce9" d="M3 3h2v1h1v2h11v3h1v5h-2v2h-3v1H7v-1H4v-2H2V9h1Z"/>
+<path fill="#c399ff" d="M3 3h2v1H4v4H3zM6 6h8v1H6Z"/>
+<g id="kitEar" style="transform-box:fill-box;transform-origin:center bottom">
+<path fill="#211833" d="M13 3h2V2h3v6h-5Z"/>
+<path fill="#9c6ce9" d="M14 4h1V3h2v5h-4V6h1Z"/>
+<path fill="#c399ff" d="M15 3h2v5h-1V4h-1zM13 6h1v1h-1Z"/>
+</g>
+<path fill="#7644bf" d="M4 14h2v1h8v-1h2v2h-3v1H7v-1H4Z"/>
+<path fill="#432565" d="M5 9h4v4H5zm6 0h4v4h-4z"/>
+<g id="kitEyes" style="transform-box:fill-box;transform-origin:center 75%">
+<path fill="#73ffcf" d="M6 10h2v2H6Z"/>
+<path id="rightDot" fill="#73ffcf" d="M12 10h2v2h-2Z"/>
+</g>
+<path id="winkLine" opacity="0" fill="#73ffcf" d="M11.5 10.5h1v-.5h1v.5h1v1h-1v-.5h-1v.5h-1Z"/>
+</svg>
+<svg id="sprite" viewBox="0 0 31 31" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="双击展开 tokenneko">
+<g id="torso">
+<path fill="#17152d" d="M23 21h6v3h-6Z"/>
+<path fill="#17152d" d="M27 17h3v6h-3Z"/>
+<path fill="#17152d" d="M26 15h5v4h-5Z"/>
+<path fill="#17152d" d="M27 14h3v6h-3Z"/>
+<path fill="#9161dc" d="M24 22h4v1h-4Z"/>
+<path fill="#9161dc" d="M28 18h1v5h-1Z"/>
+<path fill="#66ffd0" d="M27 16h3v2h-3Z"/>
+<path fill="#e4fff6" d="M28 15h1v4h-1Z"/>
+<path fill="#17152d" d="M4 3h4v8h-4Z"/>
+<path fill="#17152d" d="M6 4h4v6h-4Z"/>
+<path fill="#17152d" d="M8 5h4v5h-4Z"/>
+<path fill="#bd91ff" d="M5 4h2v6h-2Z"/>
+<path fill="#edcdff" d="M5 4h2v1h-2Z"/>
+<path fill="#9161dc" d="M7 5h2v4h-2Z"/>
+<path fill="#583c99" d="M6 6h2v3h-2Z"/>
+<g id="rightEar">
+<path fill="#17152d" d="M22 3h4v8h-4Z"/>
+<path fill="#17152d" d="M20 4h4v6h-4Z"/>
+<path fill="#17152d" d="M18 5h4v5h-4Z"/>
+<path fill="#bd91ff" d="M23 4h2v6h-2Z"/>
+<path fill="#edcdff" d="M23 4h2v1h-2Z"/>
+<path fill="#9161dc" d="M21 5h2v4h-2Z"/>
+<path fill="#583c99" d="M22 6h2v3h-2Z"/>
+</g>
+<path fill="#17152d" d="M13 3h3v5h-3Z"/>
+<path fill="#17152d" d="M15 2h3v2h-3Z"/>
+<path fill="#17152d" d="M17 1h2v2h-2Z"/>
+<path fill="#bd91ff" d="M14 4h1v3h-1Z"/>
+<path fill="#edcdff" d="M15 3h2v1h-2Z"/>
+<path fill="#17152d" d="M7 6h16v14h-16Z"/>
+<path fill="#17152d" d="M4 8h22v10h-22Z"/>
+<path fill="#17152d" d="M3 10h24v7h-24Z"/>
+<path fill="#17152d" d="M5 16h20v3h-20Z"/>
+<path fill="#17152d" d="M7 18h16v7h-16Z"/>
+<path fill="#17152d" d="M9 24h12v2h-12Z"/>
+<path fill="#9161dc" d="M7 7h16v11h-16Z"/>
+<path fill="#bd91ff" d="M8 7h14v9h-14Z"/>
+<path fill="#bd91ff" d="M5 8h20v8h-20Z"/>
+<path fill="#9161dc" d="M4 10h22v6h-22Z"/>
+<path fill="#bd91ff" d="M5 9h19v6h-19Z"/>
+<path fill="#edcdff" d="M8 7h7v1h-7Z"/>
+<path fill="#edcdff" d="M6 8h4v1h-4Z"/>
+<path fill="#edcdff" d="M5 9h2v1h-2Z"/>
+<path fill="#583c99" d="M6 16h18v2h-18Z"/>
+<path fill="#583c99" d="M8 18h14v6h-14Z"/>
+<path fill="#9161dc" d="M9 18h12v6h-12Z"/>
+<path fill="#bd91ff" d="M10 18h9v5h-9Z"/>
+<path fill="#9161dc" d="M10 24h10v1h-10Z"/>
+<path fill="#17152d" d="M5 19h4v5h-4Z"/>
+<path fill="#17152d" d="M21 19h4v5h-4Z"/>
+<path fill="#17152d" d="M4 20h2v3h-2Z"/>
+<path fill="#17152d" d="M24 20h2v3h-2Z"/>
+<path fill="#9161dc" d="M6 20h2v3h-2Z"/>
+<path fill="#9161dc" d="M22 20h2v3h-2Z"/>
+<path fill="#bd91ff" d="M5 21h2v2h-2Z"/>
+<path fill="#bd91ff" d="M23 21h2v2h-2Z"/>
+<path fill="#edcdff" d="M6 20h2v1h-2Z"/>
+<path fill="#edcdff" d="M22 20h2v1h-2Z"/>
+<path fill="#17152d" d="M7 10h16v8h-16Z"/>
+<path fill="#17152d" d="M6 11h18v6h-18Z"/>
+<path fill="#31264e" d="M7 11h16v1h-16Z"/>
+<path fill="#17152d" d="M8 17h14v2h-14Z"/>
+<path fill="#ff7fa6" d="M8 16h3v1h-3Z"/>
+<path fill="#ff7fa6" d="M19 16h3v1h-3Z"/>
+<g id="eyes">
+<path fill="#66ffd0" d="M10 12h2v3h-2Z"/>
+<path fill="#66ffd0" d="M18 12h2v3h-2Z"/>
+<path fill="#e4fff6" d="M10 12h1v1h-1Z"/>
+<path fill="#e4fff6" d="M19 12h1v1h-1Z"/>
+<path fill="#269994" d="M10 15h2v1h-2Z"/>
+<path fill="#269994" d="M18 15h2v1h-2Z"/>
+</g>
+</g>
+<path fill="#17152d" d="M7 24h6v4h-6Z"/>
+<path fill="#17152d" d="M17 24h6v4h-6Z"/>
+<path fill="#17152d" d="M6 26h7v2h-7Z"/>
+<path fill="#17152d" d="M17 26h7v2h-7Z"/>
+<path fill="#583c99" d="M8 25h4v2h-4Z"/>
+<path fill="#583c99" d="M18 25h4v2h-4Z"/>
+<path fill="#bd91ff" d="M7 26h4v1h-4Z"/>
+<path fill="#bd91ff" d="M19 26h4v1h-4Z"/>
+</svg>
+<main><header><div class="dots"><button onclick="act('close')" aria-label="退出 tokenneko" title="退出程序"><span>×</span></button><button onclick="act('pet')" aria-label="收回小怪物" title="收回小怪物"><span>−</span></button></div>tokenneko<button onclick="act('more')">详情 ↗</button></header>
+<section><button id=p>5 小时</button><button id=w>每周</button><b id=left></b></section><i><em id=fill></em></i><aside><label id=reset></label><label id=count></label></aside>
+<footer>近 7 天 · Token<strong id=sum></strong></footer><article></article><dialog open role="tooltip"></dialog></main>
+<script>
+const $=s=>document.querySelector(s),native=window.webkit?.messageHandlers?.pulse,tip=$('dialog'),num=n=>n.toLocaleString('en-US')
+if(!native)document.body.className='preview'
+function act(x){if(native)native.postMessage(x);else location.href='./'}
+let data,key=native?(location.hash==='#weekly'?'secondary':'primary'):(localStorage.quota||'primary'),hover
+function clock(){
+ if(!data)return
+ let q=data.limits[key],t=new Date(q?.resets_at*1000),s=Math.ceil((t-Date.now())/1000),v=Math.max(0,100-q?.used_percent)
+ $('#p').className=key==='primary'?'on':'';$('#w').className=key==='secondary'?'on':''
+ $('#left').textContent=s>0?v+'% 剩余':'待更新'
+ $('#fill').style.width=(s>0?v:0)+'%'
+ $('#reset').textContent=q?.resets_at?t.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 重置':'暂无记录'
+ $('#count').textContent=s>0?'还需 '+(s>=86400?Math.floor(s/86400)+'天 ':'')+[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':'):'等待新额度快照'
+}
+function choose(value){key=value;if(native)native.postMessage(key);else localStorage.quota=key;clock()}
+$('#p').onclick=()=>choose('primary')
+$('#w').onclick=()=>choose('secondary')
+function show(day){
+ hover=day;tip.textContent=day.slice(5).replace('-','/')+'   ·   '+num(data.days[day])+' Tokens'
+ const list=data.top[day]
+ if(!list.length)tip.append('　暂无聊天记录')
+ list.forEach(([title,v],i)=>{let row=document.createElement('div');row.innerHTML=(i+1)+'<span></span><b></b>';row.children[0].textContent=title;row.children[1].textContent=num(v);tip.append(row)})
+ tip.classList.add('visible')
+}
+function highlight(el){
+ const chart=$('article')
+ const prev=chart.querySelector('.hot')
+ if(prev===el)return
+ prev?.classList.remove('hot')
+ el?.classList.add('hot')
+ chart.classList.toggle('tracking',!!el)
+}
+function hide(){highlight(null);hover=null;tip.classList.remove('visible')}
+window.addEventListener('blur',hide)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
+window.pulseHover=i=>{
+ const el=$('article').children[i]
+ if(!el)return hide()
+ el.onclick()
+}
+async function load(){
+ try{data=await(await fetch('./7')).json()}catch{$('#count').textContent='服务离线';return}
+ clock();$('#sum').textContent=num(data.all.total)
+ let max=Math.max(1,...Object.values(data.days))
+ Object.entries(data.days).forEach(([day,v],i)=>{
+ let el=$('article').children[i]||document.createElement('button')
+ if(!el.parentNode){el.innerHTML='<u></u><span></span>';$('article').append(el)}
+ const label=el.lastElementChild
+ label.textContent=day.slice(5).replace('-','/')
+ el.firstElementChild.style.cssText='height:'+(v?Math.max(5,104*v/max):2)+'px;opacity:'+(v?1:.2)
+ const enter=()=>{highlight(el);if(hover!==day)show(day)}
+ el.onclick=enter
+ if(!native){el.onpointerenter=enter;el.onpointerleave=el.onpointercancel=hide}
+ el.onfocus=()=>{if(el.matches(':focus-visible'))enter()}
+ el.onblur=()=>{if(el.classList.contains('hot'))hide()}
+ });if(hover&&data.top[hover])show(hover)
+ syncChart()
+}
+function syncChart(){
+ if(!native)return
+ const r=$('article').getBoundingClientRect()
+ native.postMessage([r.x,r.y,r.width,r.height])
+}
+const idleMotion=matchMedia('(min-width:41px) and (max-width:180px) and (prefers-reduced-motion:no-preference)')
+let earTimer
+function scheduleEar(){
+ clearTimeout(earTimer)
+ const ear=$('#rightEar')
+ ear.classList.remove('flick')
+ if(!native||!idleMotion.matches||document.hidden)return
+ earTimer=setTimeout(()=>{
+  ear.classList.add('flick')
+  earTimer=setTimeout(scheduleEar,430)
+ },4200+Math.random()*5600)
+}
+idleMotion.addEventListener('change',scheduleEar)
+document.addEventListener('visibilitychange',scheduleEar)
+scheduleEar()
+let blinkTimer
+function scheduleBlink(){
+ clearTimeout(blinkTimer)
+ const eyes=$('#eyes')
+ eyes.classList.remove('blinking')
+ if(!native||!idleMotion.matches||document.hidden)return
+ blinkTimer=setTimeout(()=>{
+  eyes.classList.add('blinking')
+  blinkTimer=setTimeout(scheduleBlink,210)
+ },2500+Math.random()*3300)
+}
+idleMotion.addEventListener('change',scheduleBlink)
+document.addEventListener('visibilitychange',scheduleBlink)
+scheduleBlink()
+const kitMotion=matchMedia('(max-width:40px) and (prefers-reduced-motion:no-preference)')
+const kitEyes=$('#kitEyes'),kitEar=$('#kitEar')
+let kitBlinkTimer,kitEarTimer
+function stopKitIdle(){
+ clearTimeout(kitBlinkTimer)
+ clearTimeout(kitEarTimer)
+ for(const part of [kitEyes,kitEar])for(const animation of part.getAnimations())animation.cancel()
+}
+function startKitIdle(){
+ stopKitIdle()
+ if(!native||!kitMotion.matches||document.hidden)return
+ function blink(){
+  kitBlinkTimer=setTimeout(()=>{
+   kitEyes.animate([{transform:'scaleY(1)'},{transform:'scaleY(.35)',offset:.32},{transform:'scaleY(.35)',offset:.61},{transform:'scaleY(1)'}],180)
+   blink()
+  },2400+Math.random()*3100)
+ }
+ function perk(){
+  kitEarTimer=setTimeout(()=>{
+   kitEar.animate([1,1.29,.96,1.10,1].map(y=>({transform:'scaleY('+y+')',easing:'ease-in-out'})),400)
+   perk()
+  },3800+Math.random()*4800)
+ }
+ blink()
+ perk()
+}
+kitMotion.addEventListener('change',startKitIdle)
+document.addEventListener('visibilitychange',startKitIdle)
+startKitIdle()
+let wobble, winkParts=[]
+function cancelReaction(){
+ wobble?.cancel()
+ for(const part of winkParts)part.cancel()
+ winkParts=[]
+}
+function kittenWink(head){
+ stopKitIdle()
+ const timing={duration:220}
+ winkParts=['#rightDot','#winkLine'].map((id,i)=>$(id).animate([
+  {opacity:1-i,offset:0},{opacity:i,offset:.12},{opacity:1-i,offset:.78},{opacity:1-i,offset:1}
+ ],timing))
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ head.style.transformOrigin='50% 54%'
+ wobble=head.animate([0,-10,9,-5,3,0].map((angle,i)=>({
+  transform:'rotate('+angle+'deg)',offset:[0,.2,.46,.68,.86,1][i],easing:'ease-in-out'
+ })),{delay:220,duration:550})
+ wobble.onfinish=startKitIdle
+}
+window.stumble=()=>{
+ if(!native||innerWidth>180)return
+ cancelReaction()
+ if(innerWidth<=40)return kittenWink($('#kitten'))
+ const body=$('#sprite')
+ if(!idleMotion.matches){
+  wobble=body.animate([{opacity:1},{opacity:.7},{opacity:1}],160)
+  return
+ }
+ body.style.transformOrigin='48% 90%'
+ const steps=[
+  [0,0,0,1,1],[.08,-2,-3,1,.93],[.23,-16,10,.94,.95],
+  [.41,14,-7,.93,.95],[.58,-9,3,.97,.98],[.73,6,-3,.96,.98],
+  [.86,-3,1,1,.99],[.94,1,0,1,1],[1,0,0,1,1]
+ ]
+ wobble=body.animate(steps.map(([offset,angle,x,w,h])=>({
+  offset,transform:'translateX('+(x*innerWidth/124)+'px) rotate('+angle+'deg) scale('+w+','+h+')',
+  easing:'ease-in-out'
+ })),820)
+}
+window.swingPet=direction=>{
+ cancelReaction()
+ if(innerWidth>180||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ const pet=$(innerWidth<=40?'#kitten':'#sprite')
+ if(innerWidth<=40)stopKitIdle()
+ pet.style.transformOrigin='50% 28%'
+ const angle=direction*(innerWidth<=40?11:9)
+ wobble=pet.animate([0,angle,0,-angle,0].map((deg,i)=>({
+  transform:'rotate('+deg+'deg) scale('+(deg ? .90 : 1)+')',
+  easing:i%2?'ease-in':'ease-out'
+ })),{duration:720,iterations:Infinity})
+}
+window.dropPet=()=>{
+ const pet=$(innerWidth<=40?'#kitten':'#sprite')
+ const current=getComputedStyle(pet).transform
+ cancelReaction()
+ startKitIdle()
+ if(current==='none'||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ const angle=Math.asin(new DOMMatrix(current).b)*180/Math.PI
+ wobble=pet.animate([{transform:current},{transform:'rotate('+(-angle*.22)+'deg)',offset:.65},{transform:'rotate(0deg)'}],{duration:230,easing:'ease-out'})
+}
+function resizePet(){
+ cancelReaction()
+ if(!native)return
+ hide()
+ if(innerWidth>180 && document.body.dataset.sleeping)load()
+ if(innerWidth<=180)document.body.dataset.sleeping="1";else delete document.body.dataset.sleeping
+ const mini=innerWidth===220
+ document.body.classList.toggle('mini',mini)
+ $('main').style.transform=mini?'none':'scale('+Math.min(innerWidth/360,innerHeight/314)+')'
+ syncChart()
+}
+window.addEventListener('resize',resizePet)
+resizePet()
+load();setInterval(()=>{if(!native||innerWidth>180)load()},30000);setInterval(clock,1000)
+</script></html>
