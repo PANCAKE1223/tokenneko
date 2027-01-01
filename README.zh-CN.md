@@ -1,6 +1,6 @@
 # tokenneko
 
-[English](README.md) · macOS 桌面悬浮窗 · v0.2.1 预览版
+[English](README.md) · macOS 桌面悬浮窗 · v0.3.0 预览版
 
 一眼查看近七天的 Codex 用量。鼠标移到柱子或日期上，即可看到当天消耗最高的三个聊天。下图使用模拟数据。
 
@@ -11,6 +11,8 @@
 ![七日用量与额度进度条](docs/demo.png)
 
 ## 安装与操作
+
+支持中英文。双击猫咪后点击顶部 EN 或中文即可切换，应用会记住选择。切换后重新打开详情页即可查看新语言。
 
 面向 Apple Silicon 和 macOS 14 及以上系统。解压 arm64 安装包，将 tokenneko.app 拖入「应用程序」后打开。已内置 Python。当前版本仅有本地临时签名，尚未通过 Apple 公证，下载后可能被系统拦截。也可以审阅源码后按[构建步骤](README.md#build-and-check)在本机编译。
 

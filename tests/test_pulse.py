@@ -63,6 +63,9 @@ class TestPulse(unittest.TestCase):
             with patch.object(pulse.subprocess, "run") as run:
                 run.return_value.returncode = 0
                 run.return_value.stdout = "OK"
+                pulse.advise(pulse.scan(7, True), True)
+                self.assertIn("plain English", run.call_args.kwargs["input"])
+                self.assertIn("5+ tool calls", run.call_args.kwargs["input"])
                 pulse.advise(result)
                 prompt = run.call_args.kwargs["input"]
                 for secret in ["Demo", "PRIVATE_TEXT", folder]:

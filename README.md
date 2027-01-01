@@ -1,6 +1,6 @@
 # tokenneko
 
-[简体中文](README.zh-CN.md) · macOS · Apple Silicon · v0.2.1 preview
+[简体中文](README.zh-CN.md) · macOS · Apple Silicon · v0.3.0 preview
 
 Monitor local Codex activity from a floating seven-day chart. Hover over a column or date to see the three busiest chats that day. Switch between five-hour and weekly limits, or shrink the window to a single progress bar.
 
@@ -8,11 +8,11 @@ Monitor local Codex activity from a floating seven-day chart. Hover over a colum
 
 Double-click the monster to open the chart. The yellow − returns to the pet. The red × quits the app.
 
-![Floating chart showing synthetic data](docs/demo.png)
+![Floating chart showing synthetic data](docs/demo-en.png)
 
 ## Run
 
-The preview targets macOS 14+ on Apple Silicon. The interface is in Simplified Chinese. Extract the arm64 ZIP, move tokenneko.app to Applications and open it. The app includes its Python runtime. This build has an ad hoc signature and has not been notarized. macOS may block downloaded copies. You can build locally from reviewed source.
+The preview targets macOS 14+ on Apple Silicon. English and Simplified Chinese are supported. Double-click the cat and select EN or 中文 in the top bar. The app remembers your choice. Reopen Details to see the new language. Extract the arm64 ZIP, move tokenneko.app to Applications and open it. The app includes its Python runtime. This build has an ad hoc signature and has not been notarized. macOS may block downloaded copies. You can build locally from reviewed source.
 
 - Local quota snapshots are checked every 15 seconds. The app remembers five-point milestones within the five-hour window across restarts and combines missed steps into one bubble. The first reading initializes the tracker silently.
 - Right-click either pet to show the five-hour balance for three seconds.

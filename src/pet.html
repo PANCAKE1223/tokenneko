@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><title>Pulse Mini</title>
+<!doctype html><html lang=zh><meta charset=utf-8><title>tokenneko</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f5f7fa;font:12px -apple-system,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;--mint:#94f5c5}main{width:360px;height:314px;padding:14px 18px;border-radius:24px;background:radial-gradient(ellipse at top left,#253b3b,transparent 55%),#171c25;border:1px solid #414950;position:relative}header,section,aside,footer,div{display:flex;align-items:center;gap:8px}header{font-size:15px;font-weight:650;height:26px}button{color:#acb9c6;background:transparent;border:none;font:inherit;cursor:pointer;padding:4px 8px;border-radius:7px}button:hover,button.on{color:var(--mint);background:#344744}header button{font-size:12px;font-weight:400}header button:first-of-type,b{margin-left:auto}svg{width:30px;fill:var(--mint)}#sprite g{animation:none}@keyframes blink{95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}section{margin:14px 0 9px;gap:1px}b{color:var(--mint);font-size:14px}i,em{display:block;height:7px;background:#35404b;border-radius:8px}em{background:var(--mint);transition:width .3s}aside{color:#a6b3c2;margin:8px 0 15px;font-size:11px;justify-content:space-between}footer{color:#b1bbc9;justify-content:space-between}strong{color:white;font-size:15px}article{height:134px;display:flex;margin-top:6px;background:repeating-linear-gradient(to top,transparent 0 33px,#ffffff10 33px 34px);background-position:0 -25px}article button{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;padding:0 0 5px;font-size:11px}u{display:block;width:23px;border-radius:6px 6px 2px 2px;background:linear-gradient(#b4a6ff,#8274e5)}article button u{position:relative;transition:box-shadow 140ms ease-out,filter 140ms ease-out}
 article button u::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--mint);opacity:0;transition:opacity 140ms ease-out}
@@ -57,6 +57,10 @@ header>button:last-child{margin:0}
  body:not(.preview) #sprite{display:none}
  body:not(.preview) #kitten{display:block;width:100vw;height:100vh}
 }
+header .tools{margin:0;gap:2px}
+header .tools button{padding:5px 6px;min-height:28px}
+#language{font-weight:600;color:var(--mint)}
+html[lang=en] aside{gap:2px;font-size:11px}
 </style>
 <svg id="kitten" viewBox="0 0 20 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="紫色小猫头，双击展开统计">
 <path fill="#211833" d="M2 2h3v1h2v2h11v3h1v7h-2v2h-3v1H6v-1H3v-2H1V8h1Z"/>
@@ -159,7 +163,7 @@ header>button:last-child{margin:0}
 <path fill="#bd91ff" d="M7 26h4v1h-4Z"/>
 <path fill="#bd91ff" d="M19 26h4v1h-4Z"/>
 </svg>
-<main><header><div class="dots"><button onclick="act('close')" aria-label="退出 tokenneko" title="退出程序"><span>×</span></button><button onclick="act('pet')" aria-label="收回小怪物" title="收回小怪物"><span>−</span></button></div>tokenneko<button onclick="act('more')">详情 ↗</button></header>
+<main><header><div class="dots"><button onclick="act('close')" aria-label="退出 tokenneko" title="退出程序"><span>×</span></button><button onclick="act('pet')" aria-label="收回小怪物" title="收回小怪物"><span>−</span></button></div>tokenneko<div class="tools"><button id=language title="切换为英文" onclick="act('language')">EN</button><button onclick="act('more')">详情 ↗</button></div></header>
 <section><button id=p>5 小时</button><button id=w>每周</button><b id=left></b></section><i><em id=fill></em></i><aside><label id=reset></label><label id=count></label></aside>
 <footer>近 7 天 · Token<strong id=sum></strong></footer><article></article><dialog open role="tooltip"></dialog></main>
 <script>

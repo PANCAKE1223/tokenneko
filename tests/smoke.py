@@ -20,6 +20,13 @@ with tempfile.TemporaryDirectory() as tmp:
             assert b"tokenneko" in urlopen(url + "pet").read()
             assert b"tokenneko" in urlopen(url).read()
             assert json.load(urlopen(url + "7"))["all"]["total"] == 392000
+            import re
+
+            for page in ["en/", "en/pet"]:
+                html = urlopen(url + page).read().decode()
+                assert "lang=en" in html
+                assert not re.search("[一-龥]", html.replace("中文", ""))
+            assert "5+ tool calls" in json.load(urlopen(url + "en/7"))["groups"]
             for req in [
                 url.rsplit("/", 2)[0] + "/7",
                 Request(url + "7", data=b"", headers={"Origin": "https://example.org"}),

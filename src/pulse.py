@@ -1,3 +1,4 @@
+import english as en
 import json, datetime as dt, os, shutil, subprocess, tempfile, threading, sys, secrets
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -66,7 +67,7 @@ def latest_quota():
         return dict(stamp=last_quota[0], limits=last_quota[1])
 
 
-def scan(n):
+def scan(n, english=False):
     today = dt.date.today()
     days = {str(today - dt.timedelta(days=i)): 0 for i in reversed(range(n))}
     titles = {}
@@ -183,13 +184,13 @@ def scan(n):
         ("会话第10轮起", "turn", 10),
         ("模型请求≥6次", "steps", 6),
     ]:
-        groups[label] = [
+        groups[en.GROUPS[label] if english else label] = [
             summary([r for r in rows if (r[key] >= v) == flag])
             for flag in [True, False]
         ]
     top = {
         day: [
-            [titles.get(i) or "聊天 " + i[-6:], v]
+            [titles.get(i) or ("Chat " if english else "聊天 ") + i[-6:], v]
             for i, v in sorted(group.items(), key=lambda pair: -pair[1])[:3]
         ]
         for day, group in usage.items()
@@ -209,7 +210,7 @@ def scan(n):
 lock = threading.Lock()
 
 
-def advise(data):
+def advise(data, english=False):
     cli = (
         shutil.which(
             "codex",
@@ -218,9 +219,10 @@ def advise(data):
         or "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
     )
     prompt = (
-        "只用下面统计，不调用工具。用中文纯文本给出三条个性化 Codex 节省建议，450字内。每条引用具体数字，给出可直接复制的提示词或动作。各组依次为符合和其余任务，组间重叠。fresh未缓存输入，cache缓存输入，out输出。关注每任务均值和样本量，区分缓存，相关不等于因果，不预测费用或额度。"
-        + json.dumps([data["all"], data["groups"]], ensure_ascii=False)
-    )
+        en.PROMPT
+        if english
+        else "只用下面统计，不调用工具。用中文纯文本给出三条个性化 Codex 节省建议，450字内。每条引用具体数字，给出可直接复制的提示词或动作。各组依次为符合和其余任务，组间重叠。fresh未缓存输入，cache缓存输入，out输出。关注每任务均值和样本量，区分缓存，相关不等于因果，不预测费用或额度。"
+    ) + json.dumps([data["all"], data["groups"]], ensure_ascii=False)
     with tempfile.TemporaryDirectory() as tmp:
         result = subprocess.run(
             [
@@ -253,6 +255,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != host or not self.path.startswith(prefix + "/"):
             return False
         self.path = self.path[len(prefix) :]
+        self.english = self.path.startswith("/en/")
+        if self.english:
+            self.path = self.path[3:]
         return True
 
     def send(self, x):
@@ -280,11 +285,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/quota":
             return self.send(latest_quota())
         if self.path == "/pet":
-            return self.send(Path(__file__).with_name("pet.html").read_bytes())
+            return self.send(en.page("pet.html", self.english))
         if self.path == "/":
-            return self.send(Path(__file__).with_name("pulse.html").read_bytes())
+            return self.send(en.page("pulse.html", self.english))
         if self.path in ["/1", "/7", "/30"]:
-            return self.send(scan(int(self.path[1:])))
+            return self.send(scan(int(self.path[1:]), self.english))
         self.send_error(404)
 
     def do_POST(self):
@@ -295,11 +300,17 @@ class Handler(BaseHTTPRequestHandler):
         ):
             return self.send_error(403)
         if not lock.acquire(False):
-            return self.send("分析正在进行中")
+            return self.send(
+                "Analysis in progress." if self.english else "分析正在进行中"
+            )
         try:
-            self.send(advise(scan(int(self.path[1:]))))
+            self.send(advise(scan(int(self.path[1:]), self.english), self.english))
         except Exception:
-            self.send("分析失败，请检查 Codex CLI 登录、网络和额度后重试。")
+            self.send(
+                "Analysis failed. Check your Codex CLI login, network and remaining quota."
+                if self.english
+                else "分析失败，请检查 Codex CLI 登录、网络和额度后重试。"
+            )
         finally:
             lock.release()
 

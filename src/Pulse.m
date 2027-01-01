@@ -2,6 +2,15 @@
 #import <WebKit/WebKit.h>
 #import "PetView.h"
 static NSString *base;
+static BOOL englishUI(void){
+ NSString *choice=[NSUserDefaults.standardUserDefaults stringForKey:@"uiLanguage"];
+ return choice?[choice isEqual:@"en"]:![NSLocale.preferredLanguages.firstObject hasPrefix:@"zh"];
+}
+static NSString *pageURL(BOOL pet){
+ NSString *root=englishUI()?[base stringByAppendingString:@"en/"]:base;
+ if(!pet)return root;
+ return [root stringByAppendingString:[NSUserDefaults.standardUserDefaults boolForKey:@"showWeekly"]?@"pet#weekly":@"pet"];
+}
 @interface Speech:NSView
 @property(copy) NSString *line;
 @property BOOL above,right;
@@ -43,9 +52,9 @@ static NSString *quotaLine(NSDictionary *data){
   if(![q isKindOfClass:NSDictionary.class]||[q[@"window_minutes"] intValue]!=300)continue;
   NSNumber *used=q[@"used_percent"];
   if(![used isKindOfClass:NSNumber.class]||[q[@"resets_at"] doubleValue]<=NSDate.date.timeIntervalSince1970)break;
-  return [NSString stringWithFormat:@"五小时剩余额度 %g%% 喵。",MAX(0.,MIN(100.,100.-used.doubleValue))];
+  return [NSString stringWithFormat:(englishUI()?@"5-hour quota: %g%% left, meow!":@"五小时剩余额度 %g%% 喵。"),MAX(0.,MIN(100.,100.-used.doubleValue))];
  }
- return @"五小时额度待更新喵。";
+ return (englishUI()?@"Waiting for a quota update, meow!":@"五小时额度待更新喵。");
 }
 
 @interface Drag:NSView<WKScriptMessageHandler>
@@ -79,7 +88,7 @@ static void layoutPanel(Drag *grip, CGFloat w, BOOL left, BOOL top, NSRect start
  CGFloat h=mini?28:round(w*314/360);
  [panel setFrame:NSMakeRect(left?x-w:x,top?y:y-h,w,h) display:NO];
  grip.web.frame=NSMakeRect(0,0,w,h);
- grip.frame=mini?NSMakeRect(0,0,w,h):NSMakeRect(82*w/360,h-49*w/360,195*w/360,49*w/360);
+ grip.frame=mini?NSMakeRect(0,0,w,h):NSMakeRect(82*w/360,h-49*w/360,147*w/360,49*w/360);
  for(NSView *v in panel.contentView.subviews)if([v isKindOfClass:Corner.class]){
   Corner *c=(Corner*)v;
   CGFloat side=mini?14:19;
@@ -156,7 +165,7 @@ static void layoutPanel(Drag *grip, CGFloat w, BOOL left, BOOL top, NSRect start
   [prefs setObject:@{@"reset":@(reset),@"step":@(step)} forKey:@"quotaCheckpoint"];
   if(spent<5)return;
   [self dismissSpeech];
-  [self say:[NSString stringWithFormat:@"%ld%%的token飞走了！还剩%g%%喵",(long)spent,100-used]];
+  [self say:[NSString stringWithFormat:(englishUI()?@"%ld%% flew away! %g%% left, meow!":@"%ld%%的token飞走了！还剩%g%%喵"),(long)spent,100-used]];
   [self performSelector:@selector(dismissSpeech) withObject:nil afterDelay:3];
   return;
  }
@@ -182,7 +191,7 @@ static void layoutPanel(Drag *grip, CGFloat w, BOOL left, BOOL top, NSRect start
  req.timeoutInterval=6;
  [[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:^(NSData *data,NSURLResponse *response,NSError *error){
   id result=data?[NSJSONSerialization JSONObjectWithData:data options:0 error:nil]:nil;
-  NSString *line=[result isKindOfClass:NSDictionary.class]?quotaLine(result):@"暂时读不到额度喵。";
+  NSString *line=[result isKindOfClass:NSDictionary.class]?quotaLine(result):(englishUI()?@"Quota unavailable, meow!":@"暂时读不到额度喵。");
   dispatch_async(dispatch_get_main_queue(),^{
    if(token!=self.speechID||!self.sleeping)return;
    [self say:line];
@@ -232,8 +241,7 @@ static void layoutPanel(Drag *grip, CGFloat w, BOOL left, BOOL top, NSRect start
   self.web=web;
   layoutPanel(self,w,NO,YES,next);
   [web addTrackingArea:[[[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingActiveAlways|NSTrackingMouseMoved|NSTrackingMouseEnteredAndExited|NSTrackingInVisibleRect owner:self userInfo:nil] autorelease]];
-  NSString *page=[NSUserDefaults.standardUserDefaults boolForKey:@"showWeekly"]?@"pet#weekly":@"pet";
-  [web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:[base stringByAppendingString:page]]]];
+  [web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:pageURL(YES)]]];
  }
  [panel invalidateShadow];
 }
@@ -315,9 +323,14 @@ static void layoutPanel(Drag *grip, CGFloat w, BOOL left, BOOL top, NSRect start
   [NSUserDefaults.standardUserDefaults setBool:[m.body isEqual:@"secondary"] forKey:@"showWeekly"];
   return;
  }
+ if([m.body isEqual:@"language"]){
+  [NSUserDefaults.standardUserDefaults setObject:englishUI()?@"zh":@"en" forKey:@"uiLanguage"];
+  [self.web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:pageURL(YES)]]];
+  return;
+ }
  if([m.body isEqual:@"close"])[NSApp terminate:nil];
  else if([m.body isEqual:@"pet"]&&!self.sleeping)[self togglePet];
- else if([m.body isEqual:@"more"])[NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:base]];
+ else if([m.body isEqual:@"more"])[NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:pageURL(NO)]];
 }
 @end
 int main(){@autoreleasepool{
@@ -333,7 +346,7 @@ int main(){@autoreleasepool{
  base=[[[NSString alloc]initWithData:line encoding:NSUTF8StringEncoding] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
  }
  if(![base hasPrefix:@"http://127.0.0.1:"]){
- NSAlert *alert=[NSAlert new];alert.messageText=@"tokenneko 启动失败";alert.informativeText=err.localizedDescription ?: @"本地服务未启动，请检查安装包。";[alert runModal];return 1;
+ NSAlert *alert=[NSAlert new];alert.messageText=(englishUI()?@"Could not start tokenneko":@"tokenneko 启动失败");alert.informativeText=err.localizedDescription ?: (englishUI()?@"The local service did not start. Check the app bundle.":@"本地服务未启动，请检查安装包。");[alert runModal];return 1;
  }
  [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
  NSRect r=NSScreen.mainScreen.visibleFrame;
