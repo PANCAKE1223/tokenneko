@@ -1,6 +1,10 @@
 # tokenneko
 
-[简体中文](README.zh-CN.md) · macOS · Apple Silicon · v0.3.0 preview
+**English** | [简体中文](README.zh-CN.md)
+
+`macOS 14+` · `Apple Silicon` · [v0.3.0](https://github.com/PANCAKE1223/tokenneko/releases/tag/v0.3.0) · [MIT License](LICENSE)
+
+[![Download for macOS](docs/download-en.svg)](https://github.com/PANCAKE1223/tokenneko/releases/download/v0.3.0/tokenneko-0.3.0-arm64.zip)
 
 Monitor local Codex activity from a floating seven-day chart. Hover over a column or date to see the three busiest chats that day. Switch between five-hour and weekly limits, or shrink the window to a single progress bar.
 

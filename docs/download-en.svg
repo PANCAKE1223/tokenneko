@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="48" viewBox="0 0 244 48" role="img" aria-label="Download for macOS">
+  <rect width="244" height="48" rx="10" fill="#6742cc"/>
+  <path fill="#94f5c5" d="M28 12h4v12h4v-4h4v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4h4v4h4zM19 34h22v3H19z"/>
+  <text x="142" y="30" text-anchor="middle" fill="white" font-family="system-ui,sans-serif" font-size="16" font-weight="bold">Download for macOS</text>
+</svg>

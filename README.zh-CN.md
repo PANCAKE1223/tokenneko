@@ -1,6 +1,10 @@
 # tokenneko
 
-[English](README.md) · macOS 桌面悬浮窗 · v0.3.0 预览版
+[English](README.md) | **简体中文**
+
+`macOS 14+` · `Apple Silicon` · [v0.3.0](https://github.com/PANCAKE1223/tokenneko/releases/tag/v0.3.0) · [MIT License](LICENSE)
+
+[![下载 macOS 版](docs/download-zh.svg)](https://github.com/PANCAKE1223/tokenneko/releases/download/v0.3.0/tokenneko-0.3.0-arm64.zip)
 
 一眼查看近七天的 Codex 用量。鼠标移到柱子或日期上，即可看到当天消耗最高的三个聊天。下图使用模拟数据。
 
